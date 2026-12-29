@@ -243,6 +243,7 @@ class Manager:
         self._save_pending = False
         self._seen: datetime | None = None
         self._watching = False
+        self._off: datetime | None = None  # unplugged, but not believed yet
         self.vehicles = {
             sub_id: sub
             for sub_id, sub in entry.subentries.items()
@@ -610,8 +611,12 @@ class Manager:
             plugged = plug.state == STATE_ON
             if plugged and self.active is None:
                 self._begin(max(plug.last_changed, self._seen or LONG_AGO), now)
-            elif not plugged and self.active and guard[SETTLED]:
-                self._end(self.active, now)
+            elif not plugged and self.active:
+                self._off = self._off or now
+                if guard[SETTLED]:
+                    self._end(self.active, now)
+            if plugged or self.active is None:
+                self._off = None
         # While the plug is still silent after a start, nobody knows yet whom the
         # energy belongs to. The meter waits.
         if plug is not None or self.active:
@@ -689,12 +694,13 @@ class Manager:
 
     def _end(self, session: Session, now: datetime) -> None:
         session.end = now.isoformat()
-        kept = session.kept
-        # The car noticed the unplugging before the wallbox did.
+        kept, off = session.kept, self._off or now
+        # The car noticed the unplugging before the wallbox did. After a start of
+        # Home Assistant we heard both at once, but waited to believe the wallbox.
         if (
             session.vehicle is None
             and kept
-            and now - datetime.fromisoformat(kept["at"]) <= LAST_WORD
+            and off - datetime.fromisoformat(kept["at"]) <= LAST_WORD
         ):
             session.guess = kept["guess"]
             session.probability = kept["probability"]

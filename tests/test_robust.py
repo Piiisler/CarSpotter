@@ -2,6 +2,7 @@
 from datetime import timedelta
 
 import pytest
+from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
 from homeassistant.core import CoreState
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.util import dt as dt_util
@@ -86,7 +87,6 @@ async def test_late_word_about_a_known_stay(hass, entry, freezer):
 
 @pytest.mark.parametrize("first", ["energy", "plug"])
 async def test_charged_while_ha_was_down(hass, entry, freezer, first):
-    from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
     await hass.config_entries.async_unload(entry.entry_id); hass.data["carspotter"].pop("settled"); hass.set_state(CoreState.not_running)
     for entity in (P, W, E): hass.states.async_remove(entity)
     freezer.tick(3600); await hass.config_entries.async_setup(entry.entry_id); await hass.async_block_till_done()
@@ -107,3 +107,14 @@ async def test_sensors_write_little_and_ignore_imports(hass, entry, freezer):
     now = dt_util.utcnow(); before = val(hass, "A_energy").state
     entry.runtime_data.replace_imported([Session(start=(now - timedelta(days=5)).isoformat(), end=(now - timedelta(days=5, hours=-3)).isoformat(), energy_kwh=30, imported=True, finished=True, guess="A", probability=0.95)])
     await hass.async_block_till_done(); assert val(hass, "A_energy").state == before
+
+
+async def test_unplugged_while_home_assistant_was_restarting(hass, entry, freezer):
+    """The car says so at once, the wallbox is only believed minutes later. The verdict must survive."""
+    box(hass, "on"); status(hass, "charging"); box(hass, kw=11); await wait(hass, freezer, minutes=5); box(hass, kwh=106); await wait(hass, freezer, seconds=30)
+    assert entry.runtime_data.active.vehicle == "A"
+    await hass.config_entries.async_unload(entry.entry_id); hass.data["carspotter"].pop("settled"); hass.set_state(CoreState.not_running)
+    freezer.tick(60); box(hass, "off", kw=0); status(hass, "not_plugged"); await hass.config_entries.async_setup(entry.entry_id); await wait(hass, freezer, seconds=100)
+    hass.set_state(CoreState.running); hass.bus.async_fire(EVENT_HOMEASSISTANT_STARTED); await hass.async_block_till_done()
+    for _ in range(3): await wait(hass, freezer, seconds=61)
+    session = entry.runtime_data.last; assert session.end and session.vehicle == "A" and round(session.energy_kwh) == 6
