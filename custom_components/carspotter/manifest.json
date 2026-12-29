@@ -1,0 +1,20 @@
+{
+  "domain": "carspotter",
+  "name": "CarSpotter",
+  "codeowners": [
+    "@Piiisler"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http",
+    "recorder",
+    "websocket_api"
+  ],
+  "documentation": "https://github.com/Piiisler/CarSpotter",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/Piiisler/CarSpotter/issues",
+  "requirements": [],
+  "version": "0.6.1"
+}

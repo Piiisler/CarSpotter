@@ -1,0 +1,297 @@
+{
+  "title": "CarSpotter",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Which wallbox is it?",
+        "description": "I found these devices in your Home Assistant. Choose your wallbox and I will fill in the rest.",
+        "data": {
+          "device": "Device"
+        }
+      },
+      "wallbox": {
+        "title": "Check the wallbox",
+        "description": "Does this look right? Only name, cable, power and energy meter are required.",
+        "data": {
+          "name": "Name",
+          "plug_entity": "Cable plugged in",
+          "power_entity": "Charging power",
+          "energy_entity": "Energy meter",
+          "price_entity": "Electricity price (optional)",
+          "cost_entity": "Cost meter (optional, instead of the price)"
+        }
+      },
+      "reconfigure": {
+        "title": "Change wallbox",
+        "description": "Does this look right? Only name, cable, power and energy meter are required.",
+        "data": {
+          "name": "Name",
+          "plug_entity": "Cable plugged in",
+          "power_entity": "Charging power",
+          "energy_entity": "Energy meter",
+          "price_entity": "Electricity price (optional)",
+          "cost_entity": "Cost meter (optional, instead of the price)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "This wallbox is already set up",
+      "reconfigure_successful": "Saved"
+    }
+  },
+  "config_subentries": {
+    "vehicle": {
+      "entry_type": "Car",
+      "initiate_flow": {
+        "user": "Add car",
+        "reconfigure": "Change car"
+      },
+      "step": {
+        "user": {
+          "title": "Which car do you want to add?",
+          "description": "These cars come from your car integrations. Choose one and I will look for the matching entities.",
+          "data": {
+            "device": "Device"
+          }
+        },
+        "vehicle": {
+          "title": "Check the car",
+          "description": "Only the name is required. The more the car reveals, the better the detection.\n\nThis is what the chosen entities report right now:\n{found}",
+          "sections": {
+            "basics": {
+              "name": "The car",
+              "description": "Battery size and charging power rule out cars that cannot match a session.",
+              "data": {
+                "name": "Name",
+                "capacity_kwh": "Usable battery size",
+                "max_kw": "Highest charging power"
+              }
+            },
+            "reports": {
+              "name": "What the car reports",
+              "description": "Comes from your car's integration. The battery level helps most.",
+              "data": {
+                "soc_entity": "Battery level",
+                "car_plug_entity": "Car reports: plugged in",
+                "car_charging_entity": "Car reports: charging",
+                "tracker_entity": "Location"
+              }
+            },
+            "hints": {
+              "name": "Own hints",
+              "description": "For example a switch or sensor that is only on for this car.",
+              "data": {
+                "hints_for": "Own hints that speak for this car",
+                "hints_against": "Own hints that speak against it"
+              }
+            }
+          }
+        },
+        "reconfigure": {
+          "title": "Change car",
+          "description": "Only the name is required. The more the car reveals, the better the detection.\n\nThis is what the chosen entities report right now:\n{found}",
+          "data": {
+            "archived": "Archived"
+          },
+          "sections": {
+            "basics": {
+              "name": "The car",
+              "description": "Battery size and charging power rule out cars that cannot match a session.",
+              "data": {
+                "name": "Name",
+                "capacity_kwh": "Usable battery size",
+                "max_kw": "Highest charging power"
+              }
+            },
+            "reports": {
+              "name": "What the car reports",
+              "description": "Comes from your car's integration. The battery level helps most.",
+              "data": {
+                "soc_entity": "Battery level",
+                "car_plug_entity": "Car reports: plugged in",
+                "car_charging_entity": "Car reports: charging",
+                "tracker_entity": "Location"
+              }
+            },
+            "hints": {
+              "name": "Own hints",
+              "description": "For example a switch or sensor that is only on for this car.",
+              "data": {
+                "hints_for": "Own hints that speak for this car",
+                "hints_against": "Own hints that speak against it"
+              }
+            }
+          }
+        }
+      },
+      "error": {
+        "name_taken": "This name is already taken",
+        "name_missing": "The name is missing"
+      },
+      "abort": {
+        "reconfigure_successful": "Saved"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "vehicle": {
+        "name": "Vehicle",
+        "state": {
+          "none": "None",
+          "guest": "Guest"
+        }
+      },
+      "probability": {
+        "name": "Certainty"
+      },
+      "hit_rate": {
+        "name": "Hit rate"
+      },
+      "unassigned_energy": {
+        "name": "Unassigned"
+      },
+      "energy": {
+        "name": "Charged"
+      },
+      "cost": {
+        "name": "Cost"
+      }
+    },
+    "binary_sensor": {
+      "needs_answer": {
+        "name": "Answer needed"
+      }
+    },
+    "select": {
+      "answer": {
+        "name": "Which car?",
+        "state": {
+          "automatic": "Automatic",
+          "guest": "Guest"
+        }
+      }
+    }
+  },
+  "services": {
+    "identify": {
+      "name": "Ask before charging",
+      "description": "Tells which car is plugged in, how full it is and how much it needs. Waits for a certain detection if you like.",
+      "fields": {
+        "entry_id": {
+          "name": "Wallbox",
+          "description": "Only needed with several wallboxes."
+        },
+        "wait": {
+          "name": "Wait",
+          "description": "Wait at most this long for a certain detection."
+        },
+        "target_soc": {
+          "name": "Target",
+          "description": "The demand is calculated up to this battery level."
+        }
+      }
+    },
+    "report": {
+      "name": "Report after charging",
+      "description": "Returns the finished session. CarSpotter can take over the verified values of your charging logic.",
+      "fields": {
+        "entry_id": {
+          "name": "Wallbox",
+          "description": "Only needed with several wallboxes."
+        },
+        "vehicle": {
+          "name": "Car",
+          "description": "Name of the car if your charging logic knows it for sure."
+        },
+        "energy_kwh": {
+          "name": "Energy",
+          "description": "Verified energy of your charging logic."
+        },
+        "cost": {
+          "name": "Cost",
+          "description": "Verified cost of your charging logic."
+        },
+        "session": {
+          "name": "Session",
+          "description": "Id of the session from the event (field session). Without it the running or just finished one is meant."
+        }
+      }
+    },
+    "get_sessions": {
+      "name": "Get sessions",
+      "description": "Returns sessions and totals of a period.",
+      "fields": {
+        "entry_id": {
+          "name": "Wallbox",
+          "description": "Only needed with several wallboxes."
+        },
+        "vehicle": {
+          "name": "Car",
+          "description": "Name of the car if your charging logic knows it for sure."
+        },
+        "start": {
+          "name": "From",
+          "description": "Start of the period."
+        },
+        "end": {
+          "name": "To",
+          "description": "End of the period."
+        }
+      }
+    },
+    "assign_open": {
+      "name": "Assign open sessions",
+      "description": "Assigns all sessions of a period that are still open to one car. Assigned ones stay as they are.",
+      "fields": {
+        "vehicle": {
+          "name": "Car",
+          "description": "Name of the car or “guest”."
+        },
+        "start": {
+          "name": "From",
+          "description": "Start of the period. Empty: from the beginning."
+        },
+        "end": {
+          "name": "To",
+          "description": "End of the period. Empty: until now."
+        },
+        "max_kwh": {
+          "name": "At most",
+          "description": "Only sessions up to this energy."
+        },
+        "entry_id": {
+          "name": "Wallbox",
+          "description": "Only needed with several wallboxes."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_wallbox": {
+      "message": "No wallbox set up"
+    },
+    "unknown_car": {
+      "message": "CarSpotter does not know this car: {vehicle}"
+    },
+    "unknown_session": {
+      "message": "There is no such session."
+    },
+    "several_wallboxes": {
+      "message": "There are several wallboxes. Please set entry_id."
+    }
+  },
+  "selector": {
+    "device": {
+      "options": {
+        "manual": "Not listed, I enter everything myself"
+      }
+    }
+  },
+  "issues": {
+    "missing_entities": {
+      "title": "CarSpotter cannot find entities of the wallbox",
+      "description": "“{wallbox}” misses: {entities}. Were they renamed or deleted? Choose them again: Settings → Devices & services → CarSpotter → Reconfigure."
+    }
+  }
+}

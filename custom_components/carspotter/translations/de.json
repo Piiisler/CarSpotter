@@ -1,0 +1,297 @@
+{
+  "title": "CarSpotter",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Welche Wallbox ist es?",
+        "description": "Diese Geräte habe ich in deinem Home Assistant gefunden. Wähle deine Wallbox, den Rest fülle ich aus.",
+        "data": {
+          "device": "Gerät"
+        }
+      },
+      "wallbox": {
+        "title": "Wallbox prüfen",
+        "description": "Passt das so? Pflicht sind nur Name, Kabel, Leistung und Energiezähler.",
+        "data": {
+          "name": "Name",
+          "plug_entity": "Kabel eingesteckt",
+          "power_entity": "Ladeleistung",
+          "energy_entity": "Energiezähler",
+          "price_entity": "Strompreis (optional)",
+          "cost_entity": "Kostenzähler (optional, statt Strompreis)"
+        }
+      },
+      "reconfigure": {
+        "title": "Wallbox ändern",
+        "description": "Passt das so? Pflicht sind nur Name, Kabel, Leistung und Energiezähler.",
+        "data": {
+          "name": "Name",
+          "plug_entity": "Kabel eingesteckt",
+          "power_entity": "Ladeleistung",
+          "energy_entity": "Energiezähler",
+          "price_entity": "Strompreis (optional)",
+          "cost_entity": "Kostenzähler (optional, statt Strompreis)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Diese Wallbox ist schon eingerichtet",
+      "reconfigure_successful": "Gespeichert"
+    }
+  },
+  "config_subentries": {
+    "vehicle": {
+      "entry_type": "Auto",
+      "initiate_flow": {
+        "user": "Auto hinzufügen",
+        "reconfigure": "Auto ändern"
+      },
+      "step": {
+        "user": {
+          "title": "Welches Auto möchtest du hinzufügen?",
+          "description": "Diese Autos stammen aus deinen Auto-Integrationen. Wähle eins aus, die passenden Entitäten suche ich heraus.",
+          "data": {
+            "device": "Gerät"
+          }
+        },
+        "vehicle": {
+          "title": "Auto prüfen",
+          "description": "Pflicht ist nur der Name. Je mehr das Auto verrät, desto sicherer die Erkennung.\n\nDas melden die gewählten Entitäten gerade:\n{found}",
+          "sections": {
+            "basics": {
+              "name": "Das Auto",
+              "description": "Akkugröße und Ladeleistung schließen Autos aus, zu denen eine Ladung nicht passen kann.",
+              "data": {
+                "name": "Name",
+                "capacity_kwh": "Nutzbare Akkugröße",
+                "max_kw": "Höchste Ladeleistung"
+              }
+            },
+            "reports": {
+              "name": "Was das Auto meldet",
+              "description": "Kommt aus der Integration deines Autos. Der Akkustand hilft am meisten.",
+              "data": {
+                "soc_entity": "Akkustand",
+                "car_plug_entity": "Auto meldet: eingesteckt",
+                "car_charging_entity": "Auto meldet: lädt",
+                "tracker_entity": "Standort"
+              }
+            },
+            "hints": {
+              "name": "Eigene Hinweise",
+              "description": "Zum Beispiel ein Schalter oder Sensor, der nur bei diesem Auto an ist.",
+              "data": {
+                "hints_for": "Eigene Hinweise, die für dieses Auto sprechen",
+                "hints_against": "Eigene Hinweise, die dagegen sprechen"
+              }
+            }
+          }
+        },
+        "reconfigure": {
+          "title": "Auto ändern",
+          "description": "Pflicht ist nur der Name. Je mehr das Auto verrät, desto sicherer die Erkennung.\n\nDas melden die gewählten Entitäten gerade:\n{found}",
+          "data": {
+            "archived": "Archiviert"
+          },
+          "sections": {
+            "basics": {
+              "name": "Das Auto",
+              "description": "Akkugröße und Ladeleistung schließen Autos aus, zu denen eine Ladung nicht passen kann.",
+              "data": {
+                "name": "Name",
+                "capacity_kwh": "Nutzbare Akkugröße",
+                "max_kw": "Höchste Ladeleistung"
+              }
+            },
+            "reports": {
+              "name": "Was das Auto meldet",
+              "description": "Kommt aus der Integration deines Autos. Der Akkustand hilft am meisten.",
+              "data": {
+                "soc_entity": "Akkustand",
+                "car_plug_entity": "Auto meldet: eingesteckt",
+                "car_charging_entity": "Auto meldet: lädt",
+                "tracker_entity": "Standort"
+              }
+            },
+            "hints": {
+              "name": "Eigene Hinweise",
+              "description": "Zum Beispiel ein Schalter oder Sensor, der nur bei diesem Auto an ist.",
+              "data": {
+                "hints_for": "Eigene Hinweise, die für dieses Auto sprechen",
+                "hints_against": "Eigene Hinweise, die dagegen sprechen"
+              }
+            }
+          }
+        }
+      },
+      "error": {
+        "name_taken": "Diesen Namen gibt es schon",
+        "name_missing": "Der Name fehlt"
+      },
+      "abort": {
+        "reconfigure_successful": "Gespeichert"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "vehicle": {
+        "name": "Fahrzeug",
+        "state": {
+          "none": "Keins",
+          "guest": "Gast"
+        }
+      },
+      "probability": {
+        "name": "Sicherheit"
+      },
+      "hit_rate": {
+        "name": "Trefferquote"
+      },
+      "unassigned_energy": {
+        "name": "Nicht zugeordnet"
+      },
+      "energy": {
+        "name": "Geladen"
+      },
+      "cost": {
+        "name": "Kosten"
+      }
+    },
+    "binary_sensor": {
+      "needs_answer": {
+        "name": "Antwort nötig"
+      }
+    },
+    "select": {
+      "answer": {
+        "name": "Welches Auto?",
+        "state": {
+          "automatic": "Automatisch",
+          "guest": "Gast"
+        }
+      }
+    }
+  },
+  "services": {
+    "identify": {
+      "name": "Vor dem Laden abfragen",
+      "description": "Sagt, welches Auto steckt, wie voll es ist und wie viel es braucht. Wartet auf Wunsch, bis die Erkennung sicher ist.",
+      "fields": {
+        "entry_id": {
+          "name": "Wallbox",
+          "description": "Nur nötig bei mehreren Wallboxen."
+        },
+        "wait": {
+          "name": "Warten",
+          "description": "So lange höchstens auf eine sichere Erkennung warten."
+        },
+        "target_soc": {
+          "name": "Ladeziel",
+          "description": "Bis zu diesem Akkustand wird der Bedarf berechnet."
+        }
+      }
+    },
+    "report": {
+      "name": "Nach dem Laden zurückmelden",
+      "description": "Gibt die fertige Ladung zurück. Auf Wunsch übernimmt CarSpotter dabei die geprüften Werte deiner Ladelogik.",
+      "fields": {
+        "entry_id": {
+          "name": "Wallbox",
+          "description": "Nur nötig bei mehreren Wallboxen."
+        },
+        "vehicle": {
+          "name": "Auto",
+          "description": "Name des Autos, falls deine Ladelogik es sicher weiß."
+        },
+        "energy_kwh": {
+          "name": "Energie",
+          "description": "Geprüfte Energiemenge deiner Ladelogik."
+        },
+        "cost": {
+          "name": "Kosten",
+          "description": "Geprüfte Kosten deiner Ladelogik."
+        },
+        "session": {
+          "name": "Ladung",
+          "description": "Kennung der Ladung aus dem Signal (Feld session). Ohne Angabe ist die laufende oder gerade beendete gemeint."
+        }
+      }
+    },
+    "get_sessions": {
+      "name": "Ladungen abrufen",
+      "description": "Liefert Ladungen und Summen eines Zeitraums.",
+      "fields": {
+        "entry_id": {
+          "name": "Wallbox",
+          "description": "Nur nötig bei mehreren Wallboxen."
+        },
+        "vehicle": {
+          "name": "Auto",
+          "description": "Name des Autos, falls deine Ladelogik es sicher weiß."
+        },
+        "start": {
+          "name": "Von",
+          "description": "Beginn des Zeitraums."
+        },
+        "end": {
+          "name": "Bis",
+          "description": "Ende des Zeitraums."
+        }
+      }
+    },
+    "assign_open": {
+      "name": "Offene Ladungen zuordnen",
+      "description": "Ordnet alle noch offenen Ladungen eines Zeitraums auf einmal einem Auto zu. Schon zugeordnete bleiben, wie sie sind.",
+      "fields": {
+        "vehicle": {
+          "name": "Auto",
+          "description": "Name des Autos oder „guest“ für einen Gast."
+        },
+        "start": {
+          "name": "Von",
+          "description": "Beginn des Zeitraums. Leer: von Anfang an."
+        },
+        "end": {
+          "name": "Bis",
+          "description": "Ende des Zeitraums. Leer: bis jetzt."
+        },
+        "max_kwh": {
+          "name": "Höchstens",
+          "description": "Nur Ladungen bis zu dieser Energie."
+        },
+        "entry_id": {
+          "name": "Wallbox",
+          "description": "Nur nötig bei mehreren Wallboxen."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_wallbox": {
+      "message": "Keine eingerichtete Wallbox gefunden"
+    },
+    "unknown_car": {
+      "message": "Dieses Auto kennt CarSpotter nicht: {vehicle}"
+    },
+    "unknown_session": {
+      "message": "Diese Ladung gibt es nicht."
+    },
+    "several_wallboxes": {
+      "message": "Es gibt mehrere Wallboxen. Bitte entry_id angeben."
+    }
+  },
+  "selector": {
+    "device": {
+      "options": {
+        "manual": "Nicht dabei, ich trage alles selbst ein"
+      }
+    }
+  },
+  "issues": {
+    "missing_entities": {
+      "title": "CarSpotter findet Entitäten der Wallbox nicht",
+      "description": "Bei „{wallbox}“ fehlen: {entities}. Wurden sie umbenannt oder gelöscht? Wähle sie neu aus: Einstellungen → Geräte & Dienste → CarSpotter → Neu konfigurieren."
+    }
+  }
+}

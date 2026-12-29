@@ -1,0 +1,71 @@
+blueprint:
+  name: CarSpotter – vor und nach dem Laden
+  description: >-
+    Verbindet CarSpotter mit deiner eigenen Ladelogik. Trage unten ein, was
+    passieren soll. In allen Aktionen stehen diese Variablen bereit:
+    auto, sicher, akku, akkugroesse, bedarf_kwh, max_kw, geladen_kwh, kosten,
+    preis und sitzung. Fehlt ein Wert, ist er leer (none).
+  domain: automation
+  homeassistant:
+    min_version: 2026.10.0
+  input:
+    vorher:
+      name: Vor dem Laden
+      description: Läuft, sobald das Auto sicher erkannt ist. Bei einer Korrektur läuft es noch einmal.
+      default: []
+      selector:
+        action: {}
+    nachher:
+      name: Nach dem Laden
+      description: Läuft kurz nach dem Abstecken mit Energie und Kosten.
+      default: []
+      selector:
+        action: {}
+    unklar:
+      name: Wenn das Auto unklar ist
+      description: Läuft einmal, wenn CarSpotter deine Antwort braucht.
+      default: []
+      selector:
+        action: {}
+    nachtraeglich:
+      name: Wenn das Auto erst später feststeht
+      description: Läuft, wenn eine beendete Ladung nachträglich zugeordnet oder korrigiert wird.
+      default: []
+      selector:
+        action: {}
+mode: parallel
+max: 10
+triggers:
+  - trigger: event
+    event_type: carspotter_identified
+    id: vorher
+  - trigger: event
+    event_type: carspotter_finished
+    id: nachher
+  - trigger: event
+    event_type: carspotter_question
+    id: unklar
+  - trigger: event
+    event_type: carspotter_assigned
+    id: nachtraeglich
+variables:
+  auto: "{{ trigger.event.data.vehicle }}"
+  sicher: "{{ trigger.event.data.certain }}"
+  akku: "{{ trigger.event.data.soc }}"
+  akkugroesse: "{{ trigger.event.data.capacity_kwh }}"
+  bedarf_kwh: "{{ trigger.event.data.energy_needed_kwh }}"
+  max_kw: "{{ trigger.event.data.max_kw }}"
+  geladen_kwh: "{{ trigger.event.data.energy_kwh }}"
+  kosten: "{{ trigger.event.data.cost }}"
+  preis: "{{ trigger.event.data.price_per_kwh }}"
+  sitzung: "{{ trigger.event.data.session }}"
+actions:
+  - choose:
+      - conditions: {condition: trigger, id: vorher}
+        sequence: !input vorher
+      - conditions: {condition: trigger, id: nachher}
+        sequence: !input nachher
+      - conditions: {condition: trigger, id: unklar}
+        sequence: !input unklar
+      - conditions: {condition: trigger, id: nachtraeglich}
+        sequence: !input nachtraeglich

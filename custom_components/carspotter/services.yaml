@@ -1,0 +1,41 @@
+identify:
+  fields:
+    wait:
+      default: 60
+      selector: {number: {min: 0, max: 600, unit_of_measurement: s, mode: box}}
+    target_soc:
+      default: 100
+      selector: {number: {min: 1, max: 100, unit_of_measurement: "%"}}
+    entry_id: &entry
+      selector: {config_entry: {integration: carspotter}}
+report:
+  fields:
+    session:
+      selector: {text: {}}
+    energy_kwh:
+      selector: {number: {min: 0, max: 500, step: any, unit_of_measurement: kWh, mode: box}}
+    cost:
+      selector: {number: {min: -1000, max: 1000, step: any, mode: box}}
+    vehicle: &car
+      selector: {text: {}}
+    entry_id: *entry
+assign_open:
+  fields:
+    vehicle:
+      required: true
+      selector: {text: {}}
+    start:
+      selector: {datetime: {}}
+    end:
+      selector: {datetime: {}}
+    max_kwh:
+      selector: {number: {min: 0, max: 500, step: any, unit_of_measurement: kWh, mode: box}}
+    entry_id: *entry
+get_sessions:
+  fields:
+    start:
+      selector: {datetime: {}}
+    end:
+      selector: {datetime: {}}
+    vehicle: *car
+    entry_id: *entry
