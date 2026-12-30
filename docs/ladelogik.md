@@ -1,6 +1,6 @@
 # CarSpotter mit deiner Ladelogik verbinden
 
-[Zurück zur Anleitung](../README.de.md)
+[Zurück zur Anleitung](../README.md)
 
 CarSpotter steuert nichts selbst. Es sagt deinen Automationen aber, welches Auto lädt, wie voll der Akku ist und wie viel noch hineinpasst.
 

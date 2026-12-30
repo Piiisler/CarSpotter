@@ -1,6 +1,6 @@
 # CarSpotter weiterentwickeln
 
-[Zurück zur Anleitung](../README.de.md)
+[Zurück zur Anleitung](../README.md)
 
 ```bash
 pip install -r requirements_test.txt
