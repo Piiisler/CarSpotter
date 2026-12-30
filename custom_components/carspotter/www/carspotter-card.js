@@ -6,7 +6,7 @@ const TEXT = {
     title: "Ladungen an der Wallbox", n1: "Ladung", n: "Ladungen", all: "Alle", open: "Offen", guest: "Gast", gone: "Gelöschtes Auto",
     charged: "Geladen", per: "pro kWh", cost: "Kosten", noCost: "Kosten unbekannt", day: "Pro Tag", none: "Keine Ladungen in diesem Monat.",
     which: "Welches Auto?", whichWas: "Welches Auto war das?", maybe: "vermutlich", now: "Lädt gerade oder steckt noch", auto: "Automatik", you: "Von dir bestätigt",
-    why: "Darum", more: (n) => `Alle ${n} zeigen`, less: "Weniger zeigen", manage: "Autos verwalten", back: "Zurück", add: "Auto hinzufügen", edit: "Bearbeiten",
+    why: "Darum", more: (n) => `Alle ${n} zeigen`, less: "Weniger zeigen", manage: "Autos verwalten", tell: "Fehler oder Idee melden", back: "Zurück", add: "Auto hinzufügen", edit: "Bearbeiten",
     archive: "Archivieren", sure: "Wirklich archivieren?", restore: "Zurückholen", archived: "Archiv", archNote: "Bleibt im Verlauf, wird aber nicht mehr erkannt.",
     precise: (a, b) => `Erkennung: ${a} von ${b} Hinweisen`, missing: "Es fehlt noch", complete: "Alles hinterlegt", total: "insgesamt",
     imp: "Frühere Ladungen einlesen", impBusy: "Wird eingelesen …", impDone: (n) => `${n} frühere Ladungen eingelesen`, impNote: "Liest die letzten 12 Monate aus der Langzeitstatistik von Home Assistant. Deine Antworten bleiben erhalten.",
@@ -27,7 +27,7 @@ const TEXT = {
     title: "Charging at the wallbox", n1: "session", n: "sessions", all: "All", open: "Open", guest: "Guest", gone: "Deleted car",
     charged: "Charged", per: "per kWh", cost: "Cost", noCost: "Cost unknown", day: "Per day", none: "No charging in this month.",
     which: "Which car?", whichWas: "Which car was it?", maybe: "probably", now: "Charging or still plugged in", auto: "Automatic", you: "Confirmed by you",
-    why: "Why", more: (n) => `Show all ${n}`, less: "Show less", manage: "Manage cars", back: "Back", add: "Add car", edit: "Edit",
+    why: "Why", more: (n) => `Show all ${n}`, less: "Show less", manage: "Manage cars", tell: "Report a bug or idea", back: "Back", add: "Add car", edit: "Edit",
     archive: "Archive", sure: "Really archive?", restore: "Bring back", archived: "Archive", archNote: "Stays in the history but is no longer detected.",
     precise: (a, b) => `Detection: ${a} of ${b} clues`, missing: "Still missing", complete: "Everything set", total: "in total",
     imp: "Import earlier sessions", impBusy: "Importing …", impDone: (n) => `${n} earlier sessions imported`, impNote: "Reads the last 12 months from Home Assistant's long-term statistics. Your answers are kept.",
@@ -57,7 +57,7 @@ button,input,select{font:inherit;color:inherit}button{background:none;border:0;p
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--primary-color,#0091ff);outline-offset:2px}
 .kopf{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
 .kopf>ha-icon{color:#3fa9ff;--mdc-icon-size:26px;flex:none}.kopf .t{flex:1;min-width:0}.kopf b{display:block;font-size:1.05rem}.dim,.kopf .t span{color:var(--dim);font-size:.86rem}
-.pill{border:1px solid var(--line);border-radius:999px;height:36px;padding:0 14px;font-weight:600;font-size:.86rem;white-space:nowrap;display:inline-flex;align-items:center;gap:7px;--mdc-icon-size:18px}
+a.pill{color:inherit;text-decoration:none}.pill{border:1px solid var(--line);border-radius:999px;height:36px;padding:0 14px;font-weight:600;font-size:.86rem;white-space:nowrap;display:inline-flex;align-items:center;gap:7px;--mdc-icon-size:18px}
 .pill.rund{width:36px;padding:0;justify-content:center}.pill.voll{background:var(--primary-color,#0091ff);border-color:transparent;color:#fff}.pill.rot{border-color:#ff6b83;color:#ff6b83}.pill:disabled{opacity:.4;cursor:default}
 .hin{display:flex;align-items:center;gap:12px;margin:14px 16px 0;padding:8px 8px 8px 14px;border-radius:12px;border:1px solid ${OPEN}88;background:${OPEN}26;font-weight:600}.hin span{flex:1}
 .wahl{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px 0}
@@ -240,7 +240,8 @@ class CarSpotterCard extends HTMLElement {
       ${off.length ? `<h4>${t.archived}</h4><p class="not">${t.archNote}</p>${off.map(row).join("")}` : ""}
       <h4>${t.imp}</h4><p class="not">${esc(this._impText || t.impNote)}</p><div class="fuss"><button class="pill" data-do="import"${this._busy ? " disabled" : ""}><ha-icon icon="mdi:history"></ha-icon>${this._busy === "imp" ? t.impBusy : t.imp}</button></div>
       ${d.report ? `<p class="not">${esc(this._repText || t.repNote)}</p><div class="fuss"><button class="pill" data-do="report"${this._busy ? " disabled" : ""}><ha-icon icon="mdi:file-download-outline"></ha-icon>${this._busy === "rep" ? t.repBusy : t.rep}</button></div>` : ""}
-      ${this._error ? `<div class="fehl">${esc(this._error)}</div>` : ""}</div>`,
+      ${this._error ? `<div class="fehl">${esc(this._error)}</div>` : ""}
+      <div class="fuss"><a class="pill" href="https://github.com/Piiisler/CarSpotter/issues/new/choose" target="_blank" rel="noreferrer"><ha-icon icon="mdi:message-alert-outline"></ha-icon>${t.tell}</a></div></div>`,
       t.manage, `<button class="pill" data-do="back">${t.back}</button>`);
   }
 

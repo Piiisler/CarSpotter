@@ -1,6 +1,10 @@
 {
   "domain": "carspotter",
   "name": "CarSpotter",
+  "categories": [
+    "vehicles_transport.cars_evs",
+    "energy.ev_charging"
+  ],
   "codeowners": [
     "@Piiisler"
   ],
@@ -16,5 +20,5 @@
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/Piiisler/CarSpotter/issues",
   "requirements": [],
-  "version": "0.6.2"
+  "version": "0.7.0"
 }

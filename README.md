@@ -1,71 +1,73 @@
-<p align="center"><img src="custom_components/carspotter/brand/icon@2x.png" width="120" alt="CarSpotter Logo"></p>
+<p align="center"><img src="custom_components/carspotter/brand/icon@2x.png" width="120" alt="CarSpotter logo"></p>
 
 <h1 align="center">CarSpotter</h1>
 
-<p align="center"><b>Mehrere E-Autos, eine Wallbox: Wer lädt gerade, und was hat es gekostet?</b></p>
+<p align="center"><b>English</b> · <a href="README.de.md">Deutsch</a></p>
 
-CarSpotter ist eine Integration für Home Assistant. Sie erkennt, welches deiner Autos am Kabel hängt, und führt für jedes ein eigenes Ladebuch mit kWh und Kosten. Ganz ohne Ladekarte und ohne dass jemand etwas eintippt.
+<p align="center"><b>Several electric cars, one wallbox: who is charging, and what did it cost?</b></p>
 
-<p align="center"><img src="docs/bilder/uebersicht.png" width="360" alt="Karte mit Monatsübersicht, Balken je Tag und Ladungen je Auto"></p>
+CarSpotter is an integration for Home Assistant. It finds out which of your cars is plugged in and keeps a charging book for each one, with kWh and costs. No charging card, nothing to type in.
 
-<p align="center"><sub>Alle Autos und Zahlen auf den Bildern sind erfunden.</sub></p>
+<p align="center"><img src="docs/bilder/uebersicht.png" width="360" alt="Card with the month, bars per day and sessions per car"></p>
 
-## Das kann CarSpotter
-- 🔎 **Autos erkennen**, zum Beispiel am Akkustand, der beim Laden steigt
-- 📒 **Ladebuch führen** mit kWh, Kosten und Akkustand je Auto
-- 🙋 **Nachfragen statt raten:** Ist es nicht sicher, bleibt die Ladung offen, bis du antippst, wer es war
-- 🕰️ **Frühere Ladungen einlesen** aus der Statistik von Home Assistant
-- 🔌 **Deine Ladelogik füttern**, etwa damit nur so viel geladen wird, wie das Auto braucht
+<p align="center"><sub>All cars and numbers in the pictures are invented. The card speaks English and German.</sub></p>
 
-CarSpotter beobachtet nur. Es startet, stoppt und verändert keine Ladung.
+## What it does
+- 🔎 **Recognises cars**, for example by the battery level that rises while charging
+- 📒 **Keeps a charging book** with kWh, costs and battery level per car
+- 🙋 **Asks instead of guessing:** If it is not sure, the session stays open until you tap who it was
+- 🕰️ **Reads earlier sessions** from the statistics of Home Assistant
+- 🔌 **Feeds your own charging logic**, for example to charge only what the car needs
 
-## In 4 Schritten startklar
-**Du brauchst:** Home Assistant ab Version 2026.10 und eine Wallbox, die in Home Assistant drei Dinge meldet: Kabel steckt, Ladeleistung und Energiezähler.
+CarSpotter only watches. It never starts, stops or changes a charging session.
 
-1. **Kopieren.** Lege den Ordner `custom_components/carspotter` in deinen Ordner `config/custom_components` und starte Home Assistant neu.
-2. **Wallbox wählen.** Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach **CarSpotter** suchen. Es zeigt dir gefundene Wallboxen und füllt den Rest aus.
-3. **Autos hinzufügen.** Beim neuen Eintrag auf **Auto hinzufügen** tippen. Autos aus anderen Integrationen schlägt CarSpotter vor, alle anderen trägst du von Hand ein. Pflicht ist nur der Name.
-4. **Karte einbauen.** Im Dashboard **Karte hinzufügen → CarSpotter**. Fertig.
+## Ready in 4 steps
+**You need:** Home Assistant 2026.11 or newer and a wallbox that reports three things to Home Assistant: cable plugged in, charging power and an energy meter.
 
-## So sieht es im Alltag aus
+[![Open CarSpotter in the Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Piiisler&repository=CarSpotter&category=integration)
 
-| Unklar? Kurz antippen | Autos verwalten |
+1. **Install.** Use the button above, or enter `Piiisler/CarSpotter` under **Settings → Marketplace → Add from link**. Then restart Home Assistant.
+2. **Pick the wallbox.** Go to **Settings → Devices & services → Add integration** and search for **CarSpotter**. It shows the wallboxes it found and fills in the rest.
+3. **Add cars.** Tap **Add car** at the new entry. CarSpotter suggests cars from other integrations, all others are entered by hand. Only the name is required.
+4. **Add the card.** In your dashboard: **Add card → CarSpotter**. Done.
+
+## In everyday use
+
+| Not sure? Just tap | Manage cars |
 |:---:|:---:|
-| <img src="docs/bilder/zuordnen.png" width="330" alt="Offene Ladung einem Auto zuordnen"> | <img src="docs/bilder/autos.png" width="330" alt="Autos bearbeiten, archivieren und ergänzen"> |
+| <img src="docs/bilder/zuordnen.png" width="330" alt="Assign an open session to a car"> | <img src="docs/bilder/autos.png" width="330" alt="Edit, archive and add cars"> |
 
-**Auto verkauft?** Archiviere es. Es wird nicht mehr erkannt, sein Verlauf bleibt.
+**Sold a car?** Archive it. It is no longer recognised, its history stays.
 
-## So erkennt CarSpotter dein Auto
-Es sammelt Hinweise wie ein Detektiv. **Sicher ist es erst, wenn das Auto sich während der Ladung selbst verrät** und nichts dagegen spricht:
+## How it recognises your car
+It collects clues like a detective. **It is only certain when the car gives itself away during the session** and nothing speaks against it:
 
-| Hinweis | Was er bewirkt |
+| Clue | What it means |
 |---|---|
-| Der Akku steigt passend zur geladenen Menge, auch wenn das Auto es erst Tage später meldet | ✅ sicher |
-| Das Auto meldet neu „eingesteckt“ oder „lädt“ | ✅ sicher |
-| Dein eigener Hinweis ist an, zum Beispiel ein Schalter | ✅ sicher |
-| Die Ladeleistung passt wie gewohnt zu diesem Auto | 🤔 Vermutung |
-| Nur noch dieses Auto kommt infrage | 🤔 Vermutung, es könnte ein Gast sein |
-| Das Auto ist unterwegs, nicht eingesteckt oder kann gar nicht so viel laden | ❌ spricht dagegen |
+| The battery rises in line with the energy, even if the car reports it days later | ✅ certain |
+| The car newly reports “plugged in” or “charging” | ✅ certain |
+| Your own hint is on, for example a switch | ✅ certain |
+| The charging power is typical for this car | 🤔 a guess |
+| Only this car is left | 🤔 a guess, it could be a guest |
+| The car is away, not plugged in or cannot charge that much | ❌ speaks against it |
 
-**Tipp:** Je mehr du bei einem Auto einträgst, desto besser klappt es. Am meisten bringen Akkustand, Akkugröße und Standort.
+**Tip:** The more you enter for a car, the better it works. Battery level, battery size and location help most.
 
-## Frühere Ladungen einlesen
-Du findest beides in der Karte unter **Autos verwalten**:
+## Read earlier sessions
+You find both in the card under **Manage cars**:
 
-- **Frühere Ladungen einlesen** geht mit jeder Wallbox und nutzt die Statistik von Home Assistant. Die Zeiten sind auf etwa eine Stunde genau.
-- **Ladebericht der Wallbox laden** gibt es für go-e, wenn du die Integration [go-e APIv2 Connect](https://github.com/marq24/ha-goecharger-api2) nutzt. Er kennt jede Ladung auf die Sekunde und trennt auch zwei Autos, die kurz nacheinander dran waren.
+- **Earlier sessions from statistics** works with every wallbox. Times are accurate to about an hour.
+- **The report of the wallbox** is available for go-e if you use the integration [go-e APIv2 Connect](https://github.com/marq24/ha-goecharger-api2). It knows every session to the second.
 
-Am besten erst die Statistik einlesen, dann den Ladebericht. Die Sensoren zählen ab der Installation, ältere Ladungen stehen nur in der Karte.
+## Your data stays with you
+CarSpotter works completely inside your Home Assistant and sends nothing anywhere. The only exception is the go-e report: It lives in the go-e cloud and is only fetched when you press the button. The link to it is neither stored nor logged.
 
-## Deine Daten bleiben bei dir
-CarSpotter arbeitet komplett in deinem Home Assistant und schickt nichts weiter. Die einzige Ausnahme ist der Ladebericht der go-e: Er liegt in der go-e-Cloud und wird nur geholt, wenn du den Knopf drückst. Der Link dorthin wird weder gespeichert noch protokolliert.
+## Bugs, wishes, feedback
+[**Tell us here**](https://github.com/Piiisler/CarSpotter/issues/new/choose) and pick what fits. All you need is a free GitHub account. You also find the link in the card under **Manage cars**.
 
-## Mehr dazu
-- [Mit deiner Ladelogik verbinden](docs/ladelogik.md): Aktionen, Ereignisse und eine fertige Vorlage
-- [Weiterentwickeln](docs/entwickeln.md): Aufbau und Tests
-- [Fehler melden oder Idee vorschlagen](https://github.com/Piiisler/CarSpotter/issues)
+For bugs, the diagnostics help: **Settings → Devices & services → CarSpotter → three dots → Download diagnostics**. They contain no names of cars or entities, but the times, energy and costs of the last ten sessions.
 
-> **Testversion 0.6.** Geprüft mit Home Assistant 2026.10 und 2026.12.
-
----
-*In English: CarSpotter is a Home Assistant integration that works out which of your electric cars is charging at a shared wallbox and keeps energy and cost per car. The user interface is available in English and German, this guide only in German so far.*
+## More
+- [Connect your charging logic](docs/ladelogik.md) (German): actions, events and a blueprint
+- [Development](docs/entwickeln.md) (German)
+- [Changelog](CHANGELOG.md) (German) · [MIT licence](LICENSE)

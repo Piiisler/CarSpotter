@@ -78,3 +78,18 @@ async def test_change_car_can_clear_fields_and_needs_a_name(hass, entry):
     s = await sub.async_configure(s["flow_id"], {"basics": {"name": "Alpha"}, "reports": {"soc_entity": "sensor.a_soc"}, "hints": {}, "archived": False})
     await hass.async_block_till_done()
     assert entry.subentries["A"].data == {"name": "Alpha", "soc_entity": "sensor.a_soc", "color": "#0091ff"}
+
+
+async def test_diagnostics_hide_names(hass, entry, freezer):
+    import json
+
+    from custom_components.carspotter.diagnostics import async_get_config_entry_diagnostics
+
+    from .helpers import charge
+    await charge(hass, freezer, 110, "charging")
+    d = await async_get_config_entry_diagnostics(hass, entry)
+    text = json.dumps(d)
+    assert d["sessions"]["count"] == 1 and d["sessions"]["last"][0]["guess"] == "car_1"
+    assert "energy_entity" in d["wallbox"]
+    for name in ("Alpha", "Beta", "sensor.", "binary_sensor.", "Box"):
+        assert name not in text, name
